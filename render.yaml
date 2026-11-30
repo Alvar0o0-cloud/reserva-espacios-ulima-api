@@ -1,0 +1,38 @@
+# Blueprint de Render: crea la base PostgreSQL y el API con su configuración.
+# En Render: New → Blueprint → elegir este repo → Apply.
+# Ningún secreto está aquí: la URL de la base la conecta Render y JWT_SECRET lo genera Render.
+databases:
+  - name: reservaul-db
+    plan: free # el plan gratis vence a los 30 días de creada
+    region: virginia
+    databaseName: reservaul
+    user: reservaul
+
+services:
+  - type: web
+    name: reservaul-api
+    runtime: node
+    plan: free
+    region: virginia # la misma región que la base, para usar su URL interna
+    branch: main
+    buildCommand: npm install && npx prisma migrate deploy && npx prisma db seed
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: reservaul-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRA
+        value: 8h
+      - key: CORS_ORIGINS
+        value: https://alvar0o0-cloud.github.io,http://localhost:5173
+      - key: TZ
+        value: America/Lima
+      - key: NODE_VERSION
+        value: "24"
+      # El seed solo carga datos si la base está vacía (primer despliegue).
+      - key: SEMILLA_SOLO_SI_VACIA
+        value: "1"

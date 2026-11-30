@@ -125,11 +125,14 @@ Cada servicio sigue a su par del frontend (`frontend/src/features/<hu>/servicios
 
 ## Despliegue en Render
 
-1. **PostgreSQL** (plan gratis; dura 30 días, así que se crea cerca de la entrega).
-2. **Web Service** conectado a este repo:
-   - Build: `npm install && npx prisma migrate deploy`
-   - Start: `npm start`
-   - Health check: `/health`
-   - Variables: `DATABASE_URL` (Internal Database URL), `JWT_SECRET`, `JWT_EXPIRA`, `CORS_ORIGINS=https://alvar0o0-cloud.github.io`, `TZ=America/Lima` y, si se quiere enviar correos, `BREVO_API_KEY` y `CORREO_REMITENTE`.
-3. Cargar la semilla una vez: `npx prisma db seed` con la External Database URL en `DATABASE_URL`.
-4. En el repo del frontend, variable de Actions `VITE_API_URL` = URL del Web Service.
+Todo está descrito en [`render.yaml`](render.yaml) (Blueprint): en Render, **New → Blueprint**, elegir este repo y **Apply**. Crea:
+
+1. **reservaul-db**: PostgreSQL del plan gratis (vence a los 30 días de creada; luego se vuelve a crear con el mismo Blueprint).
+2. **reservaul-api**: Web Service que se despliega con cada push a `main`.
+   - Build: `npm install && npx prisma migrate deploy && npx prisma db seed` (el seed solo carga datos si la base está vacía, por `SEMILLA_SOLO_SI_VACIA=1`).
+   - Start: `npm start` · Health check: `/health`.
+   - Variables: `DATABASE_URL` la conecta Render desde la base; `JWT_SECRET` lo genera Render; `JWT_EXPIRA`, `CORS_ORIGINS`, `TZ` y `NODE_VERSION` vienen en el archivo. Para enviar correos, agregar a mano `BREVO_API_KEY` y `CORREO_REMITENTE`.
+
+El plan gratis apaga el API tras 15 minutos sin uso; la primera petición después tarda cerca de un minuto. Antes de una demo, abrir `/health`.
+
+Al final, en el repo del frontend: variable de Actions `VITE_API_URL` = URL del API (sin barra final).

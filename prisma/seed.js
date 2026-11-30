@@ -26,6 +26,13 @@ async function ajustarSecuencia(tabla, columna) {
 }
 
 async function main() {
+  // En Render el seed corre en cada despliegue: solo carga datos la primera vez,
+  // para no pisar lo que los usuarios cambien después.
+  if (process.env.SEMILLA_SOLO_SI_VACIA === "1" && (await prisma.usuario.count()) > 0) {
+    console.log("La base ya tiene datos: no se vuelve a cargar la semilla.");
+    return;
+  }
+
   const resumen = {};
 
   // HU-2 · catálogos y espacios
