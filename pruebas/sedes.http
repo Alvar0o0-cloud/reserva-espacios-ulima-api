@@ -1,0 +1,20 @@
+# Pruebas del módulo de ejemplo. Con la extensión REST Client de VS Code: "Send Request".
+@api = http://localhost:3000
+
+### Salud del API y de la base
+GET {{api}}/health
+
+### Listar sedes
+GET {{api}}/sedes
+
+### Una sede
+GET {{api}}/sedes/1
+
+### Sede que no existe -> 404
+GET {{api}}/sedes/999
+
+### Id inválido -> 400
+GET {{api}}/sedes/abc
+
+### Ruta inexistente -> 404
+GET {{api}}/no-existe

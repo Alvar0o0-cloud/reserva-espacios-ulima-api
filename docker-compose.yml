@@ -1,0 +1,19 @@
+# PostgreSQL 18 para desarrollo local. Toma usuario, contraseña y base del archivo .env.
+#   docker compose up -d     (levantar)
+#   docker compose down      (apagar; los datos se conservan en el volumen)
+services:
+  db:
+    image: postgres:18
+    container_name: reservaul-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - reservaul-datos:/var/lib/postgresql
+
+volumes:
+  reservaul-datos:

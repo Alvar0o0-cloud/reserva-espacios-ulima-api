@@ -1,0 +1,6 @@
+node_modules/
+.env
+# Cliente de Prisma: se genera con "npm install" (postinstall) o "npx prisma generate".
+src/generated/
+*.log
+.DS_Store

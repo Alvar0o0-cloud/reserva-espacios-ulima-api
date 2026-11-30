@@ -1,0 +1,209 @@
+// Modelo de datos de ReservaUL. Sigue docs/contrato-datos.md del repo del frontend.
+// Los nombres de tablas y campos están en snake_case para que el JSON que devuelve
+// el API tenga la misma forma que ya usa el frontend.
+// Solo la base común cambia este archivo: si tu HU necesita un campo, pídelo al grupo.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// La URL de conexión está en prisma.config.js (Prisma 7).
+datasource db {
+  provider = "postgresql"
+}
+
+enum EstadoEspacio {
+  DISPONIBLE
+  MANTENIMIENTO
+  BAJA
+}
+
+enum Rol {
+  ESTUDIANTE
+  ENCARGADO
+}
+
+enum EstadoUsuario {
+  ACTIVO
+  INACTIVO
+}
+
+enum DiaSemana {
+  LUNES
+  MARTES
+  MIERCOLES
+  JUEVES
+  VIERNES
+  SABADO
+  DOMINGO
+}
+
+enum EstadoReserva {
+  CONFIRMADA
+  CANCELADA
+}
+
+// ---------- HU-2 · Catálogo de espacios ----------
+
+model Sede {
+  id_sede  Int       @id @default(autoincrement())
+  nombre   String    @unique @db.VarChar(80)
+  espacios Espacio[]
+  usuarios Usuario[]
+
+  @@map("sede")
+}
+
+model TipoEspacio {
+  id_tipo_espacio Int       @id @default(autoincrement())
+  nombre          String    @unique @db.VarChar(60)
+  espacios        Espacio[]
+
+  @@map("tipo_espacio")
+}
+
+model Espacio {
+  id_espacio      Int           @id @default(autoincrement())
+  codigo          String        @db.VarChar(20)
+  nombre          String        @db.VarChar(100)
+  id_sede         Int
+  id_tipo_espacio Int
+  pabellon        String        @db.VarChar(40)
+  piso            Int
+  aforo           Int
+  descripcion     String?       @db.VarChar(500)
+  estado          EstadoEspacio @default(DISPONIBLE)
+
+  sede         Sede                  @relation(fields: [id_sede], references: [id_sede])
+  tipo         TipoEspacio           @relation(fields: [id_tipo_espacio], references: [id_tipo_espacio])
+  fotos        FotoEspacio[]
+  equipamiento EspacioEquipamiento[]
+  horario      HorarioAtencion[]
+  bloques      BloqueHorario[]
+
+  // El código se repite entre sedes, no dentro de una sede.
+  @@unique([id_sede, codigo])
+  @@map("espacio")
+}
+
+model FotoEspacio {
+  id_foto    Int    @id @default(autoincrement())
+  id_espacio Int
+  url        String @db.VarChar(500)
+  orden      Int    @default(1)
+
+  espacio Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+
+  @@map("foto_espacio")
+}
+
+model Equipamiento {
+  id_equipamiento Int                   @id @default(autoincrement())
+  nombre          String                @unique @db.VarChar(60)
+  espacios        EspacioEquipamiento[]
+
+  @@map("equipamiento")
+}
+
+model EspacioEquipamiento {
+  id_espacio      Int
+  id_equipamiento Int
+  cantidad        Int
+
+  espacio      Espacio      @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+  equipamiento Equipamiento @relation(fields: [id_equipamiento], references: [id_equipamiento])
+
+  @@id([id_espacio, id_equipamiento])
+  @@map("espacio_equipamiento")
+}
+
+model HorarioAtencion {
+  id_horario      Int       @id @default(autoincrement())
+  id_espacio      Int
+  dia_semana      DiaSemana
+  // "HH:MM"; null cuando el espacio no atiende ese día.
+  hora_apertura   String?   @db.VarChar(5)
+  hora_cierre     String?   @db.VarChar(5)
+  duracion_bloque Int       @default(60)
+  activo          Boolean   @default(true)
+
+  espacio Espacio @relation(fields: [id_espacio], references: [id_espacio], onDelete: Cascade)
+
+  @@unique([id_espacio, dia_semana])
+  @@map("horario_atencion")
+}
+
+// ---------- HU-1 · Cuenta y acceso ----------
+
+model Usuario {
+  id_usuario Int           @id @default(autoincrement())
+  nombres    String        @db.VarChar(80)
+  apellidos  String        @db.VarChar(80)
+  correo     String        @unique @db.VarChar(120)
+  // Siempre cifrada con bcrypt; nunca se devuelve en una respuesta.
+  contrasena String        @db.VarChar(100)
+  rol        Rol
+  codigo     String?       @unique @db.VarChar(20)
+  carrera    String?       @db.VarChar(80)
+  ciclo      String?       @db.VarChar(20)
+  // Solo para encargados.
+  id_sede    Int?
+  estado     EstadoUsuario @default(ACTIVO)
+
+  sede     Sede?     @relation(fields: [id_sede], references: [id_sede])
+  reservas Reserva[]
+
+  @@map("usuario")
+}
+
+// ---------- HU-4 · Reservas ----------
+// Los bloques libres (HU-3) no se guardan: se calculan con horario_atencion menos las
+// reservas CONFIRMADA. Un bloque_horario se crea la primera vez que alguien lo reserva.
+
+model BloqueHorario {
+  id_bloque   Int      @id @default(autoincrement())
+  id_espacio  Int
+  fecha       DateTime @db.Date
+  hora_inicio String   @db.VarChar(5)
+  hora_fin    String   @db.VarChar(5)
+
+  espacio  Espacio   @relation(fields: [id_espacio], references: [id_espacio])
+  reservas Reserva[]
+
+  @@unique([id_espacio, fecha, hora_inicio])
+  @@map("bloque_horario")
+}
+
+model Reserva {
+  id_reserva         Int           @id @default(autoincrement())
+  codigo_reserva     String        @unique @db.VarChar(20)
+  id_usuario         Int
+  id_bloque          Int
+  motivo             String        @db.VarChar(200)
+  numero_asistentes  Int
+  // "FINALIZADA" no se guarda: es una CONFIRMADA cuyo bloque ya terminó.
+  estado             EstadoReserva @default(CONFIRMADA)
+  fecha_creacion     DateTime      @default(now())
+  fecha_cancelacion  DateTime?
+  motivo_cancelacion String?       @db.VarChar(300)
+
+  usuario   Usuario           @relation(fields: [id_usuario], references: [id_usuario])
+  bloque    BloqueHorario     @relation(fields: [id_bloque], references: [id_bloque])
+  invitados ReservaInvitado[]
+
+  @@index([id_usuario])
+  @@index([id_bloque])
+  @@map("reserva")
+}
+
+model ReservaInvitado {
+  id_invitado Int    @id @default(autoincrement())
+  id_reserva  Int
+  nombre      String @db.VarChar(160)
+  correo      String @db.VarChar(120)
+
+  reserva Reserva @relation(fields: [id_reserva], references: [id_reserva], onDelete: Cascade)
+
+  @@map("reserva_invitado")
+}
