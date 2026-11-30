@@ -11,11 +11,12 @@
     "dev": "tsx watch src/server.js",
     "start": "tsx src/server.js",
     "postinstall": "prisma generate",
-    "db:migrar": "prisma migrate dev",
+    "db:migrar": "prisma migrate dev && prisma generate",
     "db:desplegar": "prisma migrate deploy",
     "db:semilla": "prisma db seed",
     "db:reiniciar": "prisma migrate reset",
-    "db:ver": "prisma studio"
+    "db:ver": "prisma studio",
+    "probar": "node pruebas/recorrido.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

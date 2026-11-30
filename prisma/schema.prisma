@@ -66,7 +66,7 @@ model TipoEspacio {
 model Espacio {
   id_espacio      Int           @id @default(autoincrement())
   codigo          String        @db.VarChar(20)
-  nombre          String        @db.VarChar(100)
+  nombre          String        @db.VarChar(150)
   id_sede         Int
   id_tipo_espacio Int
   pabellon        String        @db.VarChar(40)
@@ -100,7 +100,7 @@ model FotoEspacio {
 
 model Equipamiento {
   id_equipamiento Int                   @id @default(autoincrement())
-  nombre          String                @unique @db.VarChar(60)
+  nombre          String                @unique @db.VarChar(80)
   espacios        EspacioEquipamiento[]
 
   @@map("equipamiento")
@@ -137,19 +137,22 @@ model HorarioAtencion {
 // ---------- HU-1 · Cuenta y acceso ----------
 
 model Usuario {
-  id_usuario Int           @id @default(autoincrement())
-  nombres    String        @db.VarChar(80)
-  apellidos  String        @db.VarChar(80)
-  correo     String        @unique @db.VarChar(120)
+  id_usuario          Int           @id @default(autoincrement())
+  nombres             String        @db.VarChar(80)
+  apellidos           String        @db.VarChar(80)
+  correo              String        @unique @db.VarChar(120)
   // Siempre cifrada con bcrypt; nunca se devuelve en una respuesta.
-  contrasena String        @db.VarChar(100)
-  rol        Rol
-  codigo     String?       @unique @db.VarChar(20)
-  carrera    String?       @db.VarChar(80)
-  ciclo      String?       @db.VarChar(20)
+  contrasena          String        @db.VarChar(100)
+  rol                 Rol
+  codigo              String?       @unique @db.VarChar(20)
+  carrera             String?       @db.VarChar(80)
+  ciclo               String?       @db.VarChar(20)
   // Solo para encargados.
-  id_sede    Int?
-  estado     EstadoUsuario @default(ACTIVO)
+  id_sede             Int?
+  estado              EstadoUsuario @default(ACTIVO)
+  // Recuperación de contraseña: código de 6 dígitos cifrado y su vencimiento.
+  codigo_recuperacion String?       @db.VarChar(100)
+  recuperacion_expira DateTime?
 
   sede     Sede?     @relation(fields: [id_sede], references: [id_sede])
   reservas Reserva[]
@@ -186,7 +189,7 @@ model Reserva {
   estado             EstadoReserva @default(CONFIRMADA)
   fecha_creacion     DateTime      @default(now())
   fecha_cancelacion  DateTime?
-  motivo_cancelacion String?       @db.VarChar(300)
+  motivo_cancelacion String?       @db.VarChar(500)
 
   usuario   Usuario           @relation(fields: [id_usuario], references: [id_usuario])
   bloque    BloqueHorario     @relation(fields: [id_bloque], references: [id_bloque])

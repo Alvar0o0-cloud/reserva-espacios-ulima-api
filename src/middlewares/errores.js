@@ -8,9 +8,11 @@ export function rutaNoEncontrada(req, res) {
 
 // Errores conocidos de Prisma -> código HTTP del contrato.
 const ERRORES_PRISMA = {
+  P2000: [400, "Uno de los datos es demasiado largo."], // valor más largo que la columna
   P2002: [409, "Ya existe un registro con esos datos."], // dato único repetido
   P2003: [409, "No se puede completar: hay datos relacionados."], // llave foránea
   P2025: [404, "El recurso no existe."], // registro no encontrado
+  P2034: [409, "Otra persona modificó estos datos al mismo tiempo. Inténtalo de nuevo."], // transacción en conflicto
 };
 
 // eslint-disable-next-line no-unused-vars -- Express reconoce el manejador de errores por sus 4 parámetros

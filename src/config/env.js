@@ -1,6 +1,9 @@
 // Lee las variables de entorno una sola vez y falla con un mensaje claro si falta algo.
 import "dotenv/config";
 
+// Todas las reglas de horario (bloques que ya pasaron, 2 h para cancelar, "hoy") son en hora de Lima.
+process.env.TZ ??= "America/Lima";
+
 function requerida(nombre) {
   const valor = process.env[nombre];
   if (!valor) throw new Error(`Falta la variable de entorno ${nombre}. Revisa tu archivo .env (copia .env.example).`);
@@ -17,4 +20,9 @@ export const config = {
     .split(",")
     .map((origen) => origen.trim().replace(/\/$/, ""))
     .filter(Boolean),
+  // Envío de correos (opcional). Sin estas variables, el código de recuperación se muestra en la consola del servidor.
+  correo: {
+    apiKeyBrevo: process.env.BREVO_API_KEY ?? "",
+    remitente: process.env.CORREO_REMITENTE ?? "",
+  },
 };
