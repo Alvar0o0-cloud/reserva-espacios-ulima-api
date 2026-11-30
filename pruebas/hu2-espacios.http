@@ -1,0 +1,84 @@
+# HU-2 · Catálogo y gestión de espacios. Las escrituras son solo para el encargado.
+@api = http://localhost:3000
+@clave = escribe-aqui-la-clave-de-la-semilla
+
+### Iniciar sesión como encargado
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "correo": "jramirez@ulima.edu.pe", "contrasena": "{{clave}}" }
+
+###
+@token = {{login.response.body.token}}
+
+### Catálogo completo (público): espacios + sedes, tipos y equipamiento
+GET {{api}}/espacios
+
+### Reservas vigentes y totales por espacio
+GET {{api}}/espacios/conteo-reservas
+
+### Crear espacio -> 201 (horario por defecto: lunes a sábado)
+# @name nuevo
+POST {{api}}/espacios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "codigo": "Q-901", "nombre": "Sala de prueba", "id_sede": 1, "id_tipo_espacio": 1, "pabellon": "Pabellón Q", "piso": 3, "aforo": 6, "descripcion": "Creada desde REST Client", "fotos": ["https://picsum.photos/800/500"] }
+
+###
+@id = {{nuevo.response.body.id_espacio}}
+
+### Datos inválidos -> 400 (el código no coincide con el pabellón, aforo 0)
+POST {{api}}/espacios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "codigo": "E-999", "nombre": "X", "id_sede": 1, "id_tipo_espacio": 1, "pabellon": "Pabellón Q", "piso": 3, "aforo": 0, "fotos": [] }
+
+### Editar datos generales
+PUT {{api}}/espacios/{{id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "codigo": "Q-901", "nombre": "Sala de prueba editada", "id_sede": 1, "id_tipo_espacio": 1, "pabellon": "Pabellón Q", "piso": 3, "aforo": 8, "descripcion": "", "fotos": [] }
+
+### Equipamiento (un nombre nuevo se agrega al catálogo)
+PUT {{api}}/espacios/{{id}}/equipamiento
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[{ "nombre": "Proyector", "cantidad": 1 }, { "nombre": "Pizarra digital", "cantidad": 1 }]
+
+### Horario (una fila por día)
+PUT {{api}}/espacios/{{id}}/horario
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[
+  { "dia_semana": "LUNES", "activo": true, "hora_apertura": "08:00", "hora_cierre": "20:00", "duracion_bloque": 60 },
+  { "dia_semana": "MARTES", "activo": true, "hora_apertura": "08:00", "hora_cierre": "20:00", "duracion_bloque": 60 },
+  { "dia_semana": "MIERCOLES", "activo": true, "hora_apertura": "08:00", "hora_cierre": "20:00", "duracion_bloque": 60 },
+  { "dia_semana": "JUEVES", "activo": true, "hora_apertura": "08:00", "hora_cierre": "20:00", "duracion_bloque": 60 },
+  { "dia_semana": "VIERNES", "activo": true, "hora_apertura": "08:00", "hora_cierre": "18:00", "duracion_bloque": 60 },
+  { "dia_semana": "SABADO", "activo": false },
+  { "dia_semana": "DOMINGO", "activo": false }
+]
+
+### Pasar a mantenimiento (cancela las reservas vigentes y devuelve cuántas)
+PATCH {{api}}/espacios/{{id}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "estado": "MANTENIMIENTO", "motivo": "Cambio de luminarias" }
+
+### Volver a disponible
+PATCH {{api}}/espacios/{{id}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "estado": "DISPONIBLE" }
+
+### Eliminar (solo si nunca tuvo reservas; si no -> 409)
+DELETE {{api}}/espacios/{{id}}
+Authorization: Bearer {{token}}
