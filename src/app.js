@@ -5,6 +5,10 @@ import { config } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
 import { manejarErrores, rutaNoEncontrada } from "./middlewares/errores.js";
 import rutasSedes from "./modulos/sedes/sedes.rutas.js";
+import rutasAuth from "./modulos/auth/auth.rutas.js";
+import rutasEspacios from "./modulos/espacios/espacios.rutas.js";
+import rutasDisponibilidad from "./modulos/disponibilidad/disponibilidad.rutas.js";
+import rutasReservas from "./modulos/reservas/reservas.rutas.js";
 
 export const app = express();
 
@@ -22,13 +26,13 @@ app.get("/health", async (req, res) => {
 });
 
 // ---------- Rutas por HU ----------
-// Cada HU monta aquí su módulo (una línea por módulo):
-app.use("/sedes", rutasSedes); // base común (ejemplo)
-// app.use("/auth", rutasAuth);                     // HU-1 · Abraham
-// app.use("/usuarios", rutasUsuarios);             // HU-1 · Abraham
-// app.use("/espacios", rutasEspacios);             // HU-2 · Karlo
-// app.use("/", rutasDisponibilidad);               // HU-3 · Ivo (/catalogos, /disponibilidad, /espacios/:id/...)
-// app.use("/reservas", rutasReservas);             // HU-4 · Alvaro
+// Cada módulo declara sus rutas completas (p. ej. "/espacios/:id/disponibilidad"),
+// porque HU-2, HU-3 y HU-4 comparten el prefijo /espacios.
+app.use("/sedes", rutasSedes); // base común
+app.use(rutasAuth); // HU-1 · /auth, /usuarios/me, /carreras
+app.use(rutasEspacios); // HU-2 · /espacios
+app.use(rutasDisponibilidad); // HU-3 · /catalogos, /disponibilidad, /espacios/:id/...
+app.use(rutasReservas); // HU-4 · /reservas, /usuarios/buscar, /espacios/:id/reservas-vigentes
 
 app.use(rutaNoEncontrada);
 app.use(manejarErrores);
