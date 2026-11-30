@@ -1,0 +1,62 @@
+# HU-4 · Reservas. Conflictos de negocio -> 409 con errores.tipo: OCUPADO | SOLAPAMIENTO | TOPE
+@api = http://localhost:3000
+@clave = escribe-aqui-la-clave-de-la-semilla
+
+### Iniciar sesión como estudiante
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "correo": "camila.rojas@ulima.edu.pe", "contrasena": "{{clave}}" }
+
+###
+@token = {{login.response.body.token}}
+
+### Horas usadas en la semana (tope de 8)
+GET {{api}}/reservas/resumen-semanal?fecha=2026-12-02
+Authorization: Bearer {{token}}
+
+### Mis reservas (estado visible: CONFIRMADA, FINALIZADA o CANCELADA)
+GET {{api}}/reservas/mias
+Authorization: Bearer {{token}}
+
+### Revisión previa de un bloque (tope y cruces)
+GET {{api}}/reservas/evaluar?espacio=1&fecha=2026-12-03&hora_inicio=10:00&hora_fin=11:00
+Authorization: Bearer {{token}}
+
+### Nombre de un invitado por su correo
+GET {{api}}/usuarios/buscar?correo=diego.salazar@ulima.edu.pe
+Authorization: Bearer {{token}}
+
+### Crear reserva -> 201 (elige un bloque LIBRE del calendario de HU-3)
+# @name reserva
+POST {{api}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_espacio": 1,
+  "fecha": "2026-12-03",
+  "hora_inicio": "10:00",
+  "motivo": "Avance del proyecto final",
+  "numero_asistentes": 2,
+  "invitados": [{ "nombre": "Diego Salazar Mendoza", "correo": "diego.salazar@ulima.edu.pe" }]
+}
+
+###
+@codigo = {{reserva.response.body.codigo}}
+
+### Detalle de la reserva
+GET {{api}}/reservas/{{codigo}}
+Authorization: Bearer {{token}}
+
+### Cancelar (hasta 2 horas antes del inicio)
+PATCH {{api}}/reservas/{{codigo}}/cancelar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "motivo": "Ya no podemos ir" }
+
+### Reservas vigentes de un espacio (solo encargado: con este token -> 403)
+GET {{api}}/espacios/1/reservas-vigentes
+Authorization: Bearer {{token}}
