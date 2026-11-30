@@ -1,0 +1,35 @@
+# HU-3 · Búsqueda y disponibilidad. Los bloques libres se calculan: horario de atención menos reservas confirmadas.
+@api = http://localhost:3000
+@clave = escribe-aqui-la-clave-de-la-semilla
+
+### Iniciar sesión como estudiante (el calendario marca "Mi reserva")
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "correo": "camila.rojas@ulima.edu.pe", "contrasena": "{{clave}}" }
+
+###
+@token = {{login.response.body.token}}
+
+### Sedes, tipos y equipamiento para los filtros
+GET {{api}}/catalogos
+
+### Buscar sin filtros (hoy, todo el día) — pública
+GET {{api}}/disponibilidad/buscar
+
+### Buscar con filtros: tipos y equipamiento como lista "1,2"; orden: proximidad | aforo | sede
+GET {{api}}/disponibilidad/buscar?sede=1&tipos=1,2&aforoMin=4&equipamiento=3&fecha=2026-12-02&desde=10:00&hasta=16:00&orden=aforo
+
+### Fecha inválida -> 400
+GET {{api}}/disponibilidad/buscar?fecha=2026-13-45
+
+### Calendario semanal de un espacio (cualquier día de la semana sirve)
+GET {{api}}/espacios/1/disponibilidad?semana=2026-12-02
+Authorization: Bearer {{token}}
+
+### Espacios similares con bloques libres esa semana (máximo 3)
+GET {{api}}/espacios/1/similares?semana=2026-12-02
+
+### Bloques que aún se pueden reservar hoy
+GET {{api}}/espacios/1/libres-hoy
