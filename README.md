@@ -47,7 +47,7 @@ prisma/
 src/
 ├── server.js              levanta el servidor (PORT, 0.0.0.0)
 ├── app.js                 CORS, JSON, /health y las rutas de cada HU
-├── config/                env.js (variables y zona horaria), prisma.js (cliente único y transacciones)
+├── config/                env.js (variables y zona horaria), cors.js (orígenes, métodos y cabeceras), prisma.js (cliente y transacciones)
 ├── constantes/reglas.js   reglas del negocio (tope, plazos, carreras, pabellones…)
 ├── middlewares/           autenticar.js (JWT y roles), errores.js (manejo central)
 ├── utils/                 errores.js (ErrorApi), fechas.js, jwt.js, correo.js

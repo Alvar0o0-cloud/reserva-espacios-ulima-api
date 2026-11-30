@@ -1,7 +1,7 @@
 // Arma la aplicación Express: CORS, JSON, rutas de cada HU y manejo de errores.
 import express from "express";
 import cors from "cors";
-import { config } from "./config/env.js";
+import { corsOptions } from "./config/cors.js";
 import { prisma } from "./config/prisma.js";
 import { manejarErrores, rutaNoEncontrada } from "./middlewares/errores.js";
 import rutasSedes from "./modulos/sedes/sedes.rutas.js";
@@ -12,7 +12,7 @@ import rutasReservas from "./modulos/reservas/reservas.rutas.js";
 
 export const app = express();
 
-app.use(cors({ origin: config.origenesCors }));
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Salud del servicio y de la base (Render lo usa para saber si la app está viva).
