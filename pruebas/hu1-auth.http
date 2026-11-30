@@ -1,0 +1,67 @@
+# HU-1 · Cuentas y acceso. Con la extensión REST Client de VS Code: "Send Request".
+@api = http://localhost:3000
+# La contraseña de prueba está en la tabla usuario de prisma/semilla.json
+@clave = escribe-aqui-la-clave-de-la-semilla
+
+### Iniciar sesión (guarda el token para las siguientes)
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "correo": "camila.rojas@ulima.edu.pe", "contrasena": "{{clave}}" }
+
+###
+@token = {{login.response.body.token}}
+
+### Contraseña incorrecta -> 401
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "correo": "camila.rojas@ulima.edu.pe", "contrasena": "Incorrecta1" }
+
+### Registrar estudiante -> 201 (cambia el correo si ya existe)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombres": "Ana", "apellidos": "Prueba", "correo": "ana.prueba@ulima.edu.pe", "contrasena": "Clave1234", "rol": "ESTUDIANTE", "carrera": "Derecho", "ciclo": "Tercero" }
+
+### Registro inválido -> 400 con errores por campo
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "correo": "ana@gmail.com", "contrasena": "corta" }
+
+### Editar mi perfil
+PUT {{api}}/usuarios/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombres": "Camila Andrea", "apellidos": "Rojas Quispe", "carrera": "Ingeniería de Sistemas", "ciclo": "Séptimo" }
+
+### Cambiar contraseña (actual incorrecta -> 400)
+PUT {{api}}/usuarios/me/contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "actual": "NoEsMiClave1", "nueva": "NuevaClave1" }
+
+### Pedir código de recuperación (sin Brevo configurado, el código sale en la consola del API)
+POST {{api}}/auth/recuperar
+Content-Type: application/json
+
+{ "correo": "ana.prueba@ulima.edu.pe" }
+
+### Restablecer con el código
+POST {{api}}/auth/restablecer
+Content-Type: application/json
+
+{ "correo": "ana.prueba@ulima.edu.pe", "codigo": "123456", "nueva": "OtraClave1" }
+
+### Carreras y ciclos para los formularios
+GET {{api}}/carreras
+
+### Sin token -> 401
+PUT {{api}}/usuarios/me
+Content-Type: application/json
+
+{ "nombres": "X" }
