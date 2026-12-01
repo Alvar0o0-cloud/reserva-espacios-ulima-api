@@ -1,5 +1,4 @@
-// Mismos errores que usa el frontend (frontend/src/api/errores.js).
-// Los servicios lanzan uno de estos y el middleware de errores responde
+// Errores del API. Los servicios lanzan uno de estos y el middleware de errores responde
 // { mensaje, errores } con el código HTTP correspondiente.
 export class ErrorApi extends Error {
   constructor(status, mensaje, errores = {}) {

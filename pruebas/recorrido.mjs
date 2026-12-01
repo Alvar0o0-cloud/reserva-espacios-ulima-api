@@ -2,7 +2,7 @@
 // Uso: con el API corriendo (npm run dev) y la base local con la semilla recién cargada:
 //   npm run probar
 // Opcional: API_URL=http://... y LOG_API=archivo-de-log-del-servidor (para probar el código de recuperación).
-// OJO: crea, cambia y cancela datos. Úsalo solo con tu base local y luego: npm run db:reiniciar
+// Importante: crea, cambia y cancela datos. Úsalo solo con tu base local y luego: npm run db:reiniciar
 import { readFileSync } from "node:fs";
 
 const API = process.env.API_URL ?? "http://localhost:3000";

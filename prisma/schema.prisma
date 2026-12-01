@@ -1,8 +1,5 @@
-// Modelo de datos de ReservaUL. Sigue docs/contrato-datos.md del repo del frontend.
-// Los nombres de tablas y campos están en snake_case para que el JSON que devuelve
-// el API tenga la misma forma que ya usa el frontend.
-// Solo la base común cambia este archivo: si tu HU necesita un campo, pídelo al grupo.
-
+// Modelo de datos de ReservaUL: 11 tablas.
+// Tablas y campos en snake_case, con los mismos nombres que usa el frontend.
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"

@@ -1,4 +1,4 @@
-// Fechas como texto "AAAA-MM-DD" y horas como "HH:MM", igual que el frontend (src/utils/fechas.js).
+// Fechas como texto "AAAA-MM-DD" y horas como "HH:MM".
 // El proceso corre con TZ=America/Lima (config/env.js): "hoy" y "ahora" son hora de Lima
 // aunque el servidor de Render esté en UTC.
 

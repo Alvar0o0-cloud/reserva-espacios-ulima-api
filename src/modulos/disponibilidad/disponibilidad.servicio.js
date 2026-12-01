@@ -1,6 +1,6 @@
 // HU-3 · Disponibilidad y búsqueda.
 // Los bloques libres no se guardan: se calculan con el horario de atención menos las reservas
-// confirmadas. Mismas reglas y respuestas que frontend/src/features/disponibilidad/servicios/disponibilidadService.js.
+// confirmadas.
 import { errorNoEncontrado, errorValidacion } from "../../utils/errores.js";
 import { claveDia, deFechaDb, esFecha, esHora, generarBloques, hoy, lunesDe, momento, sumarDias } from "../../utils/fechas.js";
 import * as repositorio from "./disponibilidad.repositorio.js";

@@ -1,4 +1,4 @@
-// Carga los datos de prueba (prisma/semilla.json, la misma semilla del frontend).
+// Carga los datos de prueba de prisma/semilla.json.
 // Se puede correr varias veces: los catálogos se actualizan con upsert y las tablas
 // grandes se insertan saltando lo que ya existe. Las contraseñas se guardan cifradas.
 //   npx prisma db seed

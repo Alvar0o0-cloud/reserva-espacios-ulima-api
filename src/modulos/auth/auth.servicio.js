@@ -1,5 +1,4 @@
 // HU-1 · Cuentas y acceso: reglas de login, registro, perfil y contraseñas.
-// Mismas validaciones y mensajes que frontend/src/features/acceso/servicios/authService.js.
 import { randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
 import {
@@ -22,7 +21,6 @@ const VUELTAS_BCRYPT = 10;
 
 // Lo que se devuelve de un usuario: nunca la contraseña ni el código de recuperación.
 export function vistaUsuario(usuario) {
-  // eslint-disable-next-line no-unused-vars
   const { contrasena, codigo_recuperacion, recuperacion_expira, ...publico } = usuario;
   return publico;
 }

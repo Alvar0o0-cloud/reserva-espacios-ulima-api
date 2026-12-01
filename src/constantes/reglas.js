@@ -1,6 +1,5 @@
-// Reglas del negocio y catálogos fijos. Son las mismas del frontend
-// (frontend/src/constantes/reglas.js y features/catalogo/constantes.js):
-// el cliente las usa para avisar antes, pero el servidor es quien las hace cumplir.
+// Reglas del negocio y listas fijas del sistema.
+// El frontend también avisa de ellas, pero aquí es donde se hacen cumplir.
 
 export const ROLES = { ESTUDIANTE: "ESTUDIANTE", ENCARGADO: "ENCARGADO" };
 

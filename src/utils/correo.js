@@ -1,6 +1,5 @@
-// Envío de correos con la API de Brevo (plan gratuito). Se usa HTTPS porque el plan
-// gratis de Render no deja enviar por SMTP. Si faltan BREVO_API_KEY o CORREO_REMITENTE,
-// el mensaje se escribe en la consola del servidor (útil en desarrollo).
+// Envío de correos con la API de Brevo (plan gratuito).
+// Si faltan BREVO_API_KEY o CORREO_REMITENTE, el mensaje se muestra en la consola del servidor.
 import { config } from "../config/env.js";
 
 export async function enviarCorreo({ para, asunto, texto }) {

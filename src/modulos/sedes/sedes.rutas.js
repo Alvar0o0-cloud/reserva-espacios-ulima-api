@@ -1,5 +1,4 @@
 // Capa 1 · Rutas: URL + verbo HTTP + middlewares (sesión y rol) -> controlador.
-// Módulo de ejemplo: copien esta carpeta para su HU (rutas, controlador, servicio, repositorio).
 import { Router } from "express";
 import * as controlador from "./sedes.controlador.js";
 

@@ -15,7 +15,7 @@ const ERRORES_PRISMA = {
   P2034: [409, "Otra persona modificó estos datos al mismo tiempo. Inténtalo de nuevo."], // transacción en conflicto
 };
 
-// eslint-disable-next-line no-unused-vars -- Express reconoce el manejador de errores por sus 4 parámetros
+// Express reconoce que es el manejador de errores porque recibe 4 parámetros (aunque no use next).
 export function manejarErrores(err, req, res, next) {
   if (err instanceof ErrorApi) {
     return res.status(err.status).json({ mensaje: err.message, errores: err.errores });

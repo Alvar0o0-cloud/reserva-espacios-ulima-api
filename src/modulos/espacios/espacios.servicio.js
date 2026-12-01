@@ -1,6 +1,4 @@
 // HU-2 · Catálogo y gestión de espacios.
-// Mismas validaciones y respuestas que frontend/src/features/catalogo/servicios/espaciosService.js
-// y utils/validaciones.js.
 import { enTransaccion } from "../../config/prisma.js";
 import { DIAS_SEMANA, ESTADOS_ESPACIO, LIMITES_ESPACIO, LIMITE_MOTIVO, PABELLONES, TRANSICIONES } from "../../constantes/reglas.js";
 import { errorConflicto, errorNoEncontrado, errorValidacion } from "../../utils/errores.js";

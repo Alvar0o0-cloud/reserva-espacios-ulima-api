@@ -1,4 +1,4 @@
-// Configuración de CORS (patrón visto en clase): qué sitios, métodos y cabeceras
+// Configuración de CORS: qué sitios, métodos y cabeceras
 // puede usar el navegador para llamar al API.
 // Los orígenes vienen de CORS_ORIGINS en .env, separados por comas
 // (env.js los recorta y quita la barra final).

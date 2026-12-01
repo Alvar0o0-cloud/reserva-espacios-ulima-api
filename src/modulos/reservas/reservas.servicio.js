@@ -1,6 +1,5 @@
 // HU-4 · Reservas. Aquí se hacen cumplir las reglas: horario de atención, bloque libre,
 // cruces con reservas propias, tope semanal, aforo, invitados y plazo de cancelación.
-// Mismas respuestas que frontend/src/features/reservas/servicios/reservasService.js.
 import { enTransaccion } from "../../config/prisma.js";
 import {
   HORAS_MINIMAS_CANCELACION,
